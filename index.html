@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CafeCounter | Billing &amp; Loyalty</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">✦</div><div><strong>CafeCounter</strong><span>Cafe Billing &amp; Loyalty</span></div></div>
+      <nav aria-label="Main navigation">
+        <button class="nav-link active" data-page="billing"><span>▣</span> Billing</button>
+        <button class="nav-link" data-page="menu"><span>♨</span> Menu Management</button>
+        <button class="nav-link" data-page="customers"><span>♧</span> Customers</button>
+      </nav>
+      <div class="side-bottom"><span class="status-dot"></span> PostgreSQL connected</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><span class="eyebrow">CAFE POS</span><h1>CafeCounter Billing &amp; Loyalty</h1></div>
+        <button class="admin-pill" id="admin-session" type="button"><span class="avatar">A</span><span id="admin-label">Admin sign in</span><span class="chevron">⌄</span></button>
+      </header>
+
+      <section class="page active" id="page-billing">
+        <div class="page-heading"><div><p class="eyebrow">POINT OF SALE</p><h2>New Bill</h2><p class="muted">Add items, enter the customer number and generate the bill.</p></div><div class="table-badge">◉ &nbsp; Counter</div></div>
+        <div class="billing-layout">
+          <section class="panel order-panel">
+            <div class="customer-entry"><label for="phone">Customer mobile number</label><div class="phone-row"><span class="phone-icon">☎</span><input id="phone" type="tel" maxlength="20" placeholder="Enter mobile number"><button class="icon-button" id="lookup-customer" title="Find customer">⌕</button></div><div class="customer-status" id="customer-status">Enter a number to attach loyalty points to this bill.</div></div>
+            <div class="section-title"><div><h3>Menu items</h3><p class="muted">Select an item to add it to the bill.</p></div><button class="text-button" id="refresh-menu">↻ Refresh</button></div>
+            <div class="menu-grid" id="menu-grid"><div class="loading">Loading menu…</div></div>
+          </section>
+          <aside class="panel bill-panel">
+            <div class="bill-title"><div class="bill-icon">▤</div><div><h3>Bill summary</h3><p class="muted">Current order</p></div></div>
+            <div class="cart-list" id="cart-list"><div class="empty-cart">Your bill is empty.<br><span>Add an item from the menu.</span></div></div>
+            <div class="totals"><div><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div><div><span>Tax (12%)</span><strong id="tax">₹0.00</strong></div><div class="grand-total"><span>Total payable</span><strong id="total">₹0.00</strong></div></div>
+            <div class="points-callout"><span class="star">★</span><span><strong id="points-preview">0 points</strong><small>Earn 1 point for every ₹100</small></span></div>
+            <button class="primary-button full" id="generate-bill">▣ &nbsp; Generate bill</button>
+            <button class="secondary-button full" id="clear-cart">Clear bill</button>
+          </aside>
+        </div>
+        <div class="receipt panel hidden" id="receipt"></div>
+      </section>
+
+      <section class="page" id="page-menu">
+        <div class="page-heading"><div><p class="eyebrow">CATALOGUE</p><h2>Menu Management</h2><p class="muted">Add, update or remove items and prices.</p></div></div>
+        <div class="panel management-panel">
+          <form id="add-item-form" class="add-item-form"><label>Item name<input name="item_name" maxlength="100" placeholder="e.g. Paneer Butter Masala" required></label><label>Price (₹)<input name="price" type="number" min="0.01" step="0.01" placeholder="220" required></label><button class="primary-button" type="submit">＋ Add item</button></form>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Item name</th><th>Price</th><th>Status</th><th class="align-right">Actions</th></tr></thead><tbody id="menu-table"><tr><td colspan="5" class="loading">Loading menu…</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-customers">
+        <div class="page-heading"><div><p class="eyebrow">LOYALTY</p><h2>Customers</h2><p class="muted">Customer phone numbers and accumulated loyalty points.</p></div><div class="stat-card"><span>Registered customers</span><strong id="customer-count">0</strong></div></div>
+        <div class="panel management-panel"><div class="table-toolbar"><div><h3>Customer directory</h3><p class="muted">Points are earned at 1 point per ₹100 spent.</p></div><input id="customer-search" class="search-input" placeholder="Search phone number"></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Mobile number</th><th>Total loyalty points</th><th>Status</th></tr></thead><tbody id="customer-table"><tr><td colspan="4" class="loading">Loading customers…</td></tr></tbody></table></div></div>
+      </section>
+
+      <footer class="footer"><span>CafeCounter POS</span><span>Menu, billing and loyalty in one place</span></footer>
+    </main>
+  </div>
+  <div class="dialog-backdrop" id="role-dialog" role="dialog" aria-modal="true" aria-labelledby="role-title">
+    <section class="login-card role-card">
+      <div class="login-mark">✦</div>
+      <p class="eyebrow">CAFE POS</p>
+      <h2 id="role-title">Choose your role</h2>
+      <p class="muted">Continue as a customer or sign in to admin tools.</p>
+      <div class="role-actions"><button class="role-choice" id="role-customer"><span>▣</span><strong>Customer</strong><small>Create a bill and earn points</small></button><button class="role-choice admin-choice" id="role-admin"><span>⚙</span><strong>Admin</strong><small>Manage menu and customers</small></button></div>
+    </section>
+  </div>
+  <div class="dialog-backdrop hidden" id="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <form class="login-card" id="login-form">
+      <div class="login-mark">✦</div>
+      <p class="eyebrow">RESTRICTED AREA</p>
+      <h2 id="login-title">Admin sign in</h2>
+      <p class="muted">Enter the admin password to manage the menu and customer records.</p>
+      <label for="admin-password">Password</label>
+      <input id="admin-password" type="password" autocomplete="current-password" required placeholder="Enter admin password">
+      <div class="login-error" id="login-error" aria-live="polite"></div>
+      <div class="login-actions"><button class="secondary-button" id="cancel-login" type="button">Cancel</button><button class="primary-button" type="submit">Sign in</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
